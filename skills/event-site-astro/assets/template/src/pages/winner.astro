@@ -20,7 +20,7 @@ const ogImage = shared
 ---
 
 <Layout title={`${project.name} · Winner of ${site.name}`} description={intro} image={ogImage}>
-  <main class="wp" style={`--c:${project.color};--a:${project.textColor}`}>
+  <main id="main" class="wp" style={`--c:${project.color};--a:${project.textColor}`}>
     <header class="wp-top">
       <a class="btn ghost" href="/#winners">← Back to the event</a>
       <span class="mono">{site.organizer} · {site.dateLabel}</span>

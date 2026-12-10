@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { reducedMotion } from '../dom';
 
 /** Progress bar, custom cursor and counters */
 export function initChrome() {
@@ -25,6 +26,7 @@ export function initChrome() {
 
 /** Numbers marked with data-count count up from zero when they appear */
 export function countUp(elements: HTMLElement[]) {
+  if (reducedMotion()) return; // the markup already contains the final number
   elements.forEach((el) => {
     const value = { v: 0 };
     gsap.to(value, {

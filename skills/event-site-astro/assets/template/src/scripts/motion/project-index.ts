@@ -1,11 +1,11 @@
 import gsap from 'gsap';
-import { $, $$ } from '../dom';
+import { $, $$, reducedMotion } from '../dom';
 import type { Play } from '../player';
 import { revealHead } from './section-head';
 
 export function initProjectIndex(play: Play) {
   revealHead('#index');
-  gsap.from('.row', { x: -80, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05, scrollTrigger: { trigger: '#rows', start: 'top 80%' } });
+  if (!reducedMotion()) gsap.from('.row', { x: -80, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05, scrollTrigger: { trigger: '#rows', start: 'top 80%' } });
 
   $$('[data-play]').forEach((button) => button.addEventListener('click', () => play(button.dataset.play!)));
 
