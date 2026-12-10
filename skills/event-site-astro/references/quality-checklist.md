@@ -4,7 +4,7 @@ Run through it before calling the site done. Most items come from bugs that real
 
 ## Test like a visitor
 
-Build and serve the site, then drive it in a real browser (Playwright with `channel="msedge"` works):
+Build the site and run `python <skill>/scripts/smoke-test.py <site>`: it drives the built site in a real browser (Playwright) and covers steps 1, 4 and 6 below, the stage and next button of step 2, and the secondary pages. Everything else (dragging, hover previews, video, lightbox, keyboard, how it looks) needs your eyes or your own Playwright script:
 
 1. Load at **1440x900** and **390x844** (mobile emulation with touch). No console errors, and `document.documentElement.scrollWidth` equals the viewport width (no horizontal scroll).
 2. Scroll the **whole hero** slowly and in jumps. Press "See the projects", "Reveal projects", prev/next, click a card, drag the carousel.
