@@ -1,0 +1,11 @@
+{
+  "order": 4,
+  "name": "Sample Four",
+  "tag": "@samplefour",
+  "category": "Games",
+  "color": "#3A2A6E",
+  "textColor": "#ffffff",
+  "description": "A fourth project. The carousel and the stage adapt to any number of projects.",
+  "stack": ["Canvas", "JavaScript"],
+  "repo": "https://github.com/example/sample-four"
+}

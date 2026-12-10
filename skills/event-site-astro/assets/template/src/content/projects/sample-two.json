@@ -1,0 +1,10 @@
+{
+  "order": 2,
+  "name": "Sample Two",
+  "tag": "@sampletwo",
+  "category": "Tourism",
+  "color": "#0D6E78",
+  "textColor": "#ffffff",
+  "description": "A second project. Without a published site it shows a placeholder card.",
+  "stack": ["React", "Node.js"]
+}

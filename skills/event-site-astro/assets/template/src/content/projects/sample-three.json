@@ -1,0 +1,11 @@
+{
+  "order": 3,
+  "name": "Sample Three",
+  "tag": "@samplethree",
+  "category": "Commerce",
+  "color": "#B8252F",
+  "textColor": "#ffffff",
+  "description": "A third project. Add a cover image and a video to see them on the stage.",
+  "stack": ["Astro", "Supabase", "AI"],
+  "web": "https://example.com/three"
+}

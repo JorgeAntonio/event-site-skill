@@ -1,0 +1,45 @@
+---
+import { site } from '../data/site';
+---
+
+<div class="progress"></div>
+<nav>
+  <a class="brand" href="/">
+    <span class="mark" aria-hidden="true"></span>
+    <span>{site.name}</span>
+  </a>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+    <i></i><i></i>
+  </button>
+  <ul id="menu">
+    {site.nav.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+  </ul>
+</nav>
+
+<script>
+  import '../scripts/menu';
+</script>
+
+<style is:global>
+/* nav: a flat strip in the background color, so content never mixes with the brand.
+   Its z-index is above the hero cards (they reach ~130). */
+nav{position:fixed;inset:0 0 auto;z-index:200;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;padding:10px var(--pad);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em}
+.mark{display:block;width:26px;height:26px;flex:none;border-radius:8px;background:linear-gradient(135deg,var(--brand2),var(--brand))}
+nav ul{margin-left:auto;display:flex;gap:4px;list-style:none;padding:5px;border-radius:99px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border:1px solid var(--line)}
+nav ul a{display:block;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:500;transition:.25s}
+nav ul a:hover{background:var(--ink);color:#fff}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--brand2),var(--brand));z-index:210}
+.menu-toggle{display:none}
+@media (max-width:860px){
+  .menu-toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:44px;height:44px;margin-right:-10px}
+  .menu-toggle i{display:block;width:24px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s}
+  .menu-toggle[aria-expanded=true] i:first-child{transform:translateY(4.5px) rotate(45deg)}
+  .menu-toggle[aria-expanded=true] i:last-child{transform:translateY(-4.5px) rotate(-45deg)}
+  nav ul{display:none}
+  nav ul.open{display:flex;flex-direction:column;gap:0;position:absolute;inset:100% 0 auto;height:calc(100dvh - 100%);overflow-y:auto;overscroll-behavior:contain;padding:8px var(--pad);background:var(--paper);border:0;border-radius:0;backdrop-filter:none}
+  nav ul.open a{padding:18px 0;border-radius:0;border-bottom:1px solid var(--line);font-size:28px;font-weight:600;letter-spacing:-.04em}
+  nav ul.open a:hover{background:none;color:var(--brand)}
+}
+.accent{color:var(--brand)}
+</style>

@@ -1,0 +1,9 @@
+{
+  "name": "Demo Day 2026",
+  "short_name": "Demo Day",
+  "lang": "en",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F3F3EF",
+  "theme_color": "#F3F3EF"
+}

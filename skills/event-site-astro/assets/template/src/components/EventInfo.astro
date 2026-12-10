@@ -1,0 +1,92 @@
+---
+import SectionHead from './SectionHead.astro';
+import { criteria, facts } from '../data/event';
+---
+
+<section class="block" id="event">
+  <SectionHead label="02 — The event" title="An afternoon to build" />
+  <div class="bento">
+    <article class="tile t-date">
+      <span class="mono">Date</span>
+      <div>
+        <div class="huge" data-count={facts.date.day}>{facts.date.day}</div>
+        <div class="mid">{facts.date.month}<br />{facts.date.weekday}</div>
+      </div>
+    </article>
+    <article class="tile t-hours">
+      <span class="mono">Duration</span>
+      <div class="huge"><span data-count={facts.hours.value}>{facts.hours.value}</span> {facts.hours.unit}</div>
+      <div>
+        <div class="clockbar"><i></i></div>
+        <div class="between mono clock-labels"><span>{facts.hours.from}</span><span>{facts.hours.to}</span></div>
+      </div>
+    </article>
+    <article class="tile t-price">
+      <span class="mono">{facts.fee.label}</span>
+      <div class="mid">{facts.fee.prefix} <span data-count={facts.fee.value}>{facts.fee.value}</span></div>
+    </article>
+    <article class="tile t-mode">
+      <span class="mono">Format</span>
+      <div>
+        <div class="mid">{facts.mode.lines.map((line, i) => <>{i > 0 && <br />}{line}</>)}</div>
+        <p>{facts.mode.note}</p>
+      </div>
+    </article>
+    <article class="tile t-crit">
+      <span class="mono">The {criteria.length} criteria — tap one</span>
+      <div class="crit">
+        {
+          criteria.map((c, i) => (
+            <button aria-pressed={i === 0 ? 'true' : 'false'} data-text={c.text}>
+              <small>0{i + 1}</small>
+              {c.name}
+            </button>
+          ))
+        }
+      </div>
+      <p id="critText" aria-live="polite">{criteria[0].text}</p>
+    </article>
+    <article class="tile t-prize">
+      <span class="mono">Prize</span>
+      <div class="huge">{facts.prize.value}<span class="unit">{facts.prize.unit}</span></div>
+      <div>
+        <div class="mid">{facts.prize.title}</div>
+        <p>{facts.prize.note}</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style is:global>
+/* bento: a 12-column grid of tiles with different spans */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(96px,auto);gap:var(--gap)}
+.tile{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.tile .mono{opacity:.65}
+.tile .huge{font-size:clamp(60px,8vw,132px);font-weight:700;letter-spacing:-.07em;line-height:.82}
+.tile .mid{font-size:clamp(24px,2.6vw,40px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.tile p{line-height:1.45;font-size:14px;opacity:.75}
+.t-date{grid-column:span 4;grid-row:span 3;background:var(--brand);color:#fff;border:0}
+.t-hours{grid-column:span 5;grid-row:span 3;background:var(--ink);color:#fff;border:0}
+.t-price{grid-column:span 3;grid-row:span 1}
+.t-mode{grid-column:span 3;grid-row:span 2;background:var(--brand2);border:0}
+.t-crit{grid-column:span 8;grid-row:span 3}
+.t-prize{grid-column:span 4;grid-row:span 3;background:var(--pop);border:0}
+.clockbar{height:12px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+.clockbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--brand2),#fff);transform-origin:left}
+.between{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.crit{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.crit button{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;font-weight:600;font-size:14px;min-height:78px;transition:background .25s,color .25s,transform .25s}
+.crit button small{display:block;font:600 10px "JetBrains Mono",monospace;color:var(--brand);margin-bottom:8px}
+.crit button:hover{transform:translateY(-4px)}
+.crit button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.crit button[aria-pressed=true] small{color:var(--brand2)}
+#critText{font-size:clamp(17px,1.7vw,23px);opacity:1;font-weight:500;letter-spacing:-.02em;min-height:3em}
+@media (max-width:860px){
+  .bento>.tile{grid-column:1/-1;grid-row:auto}
+  .crit{grid-template-columns:repeat(2,1fr)}
+}
+.clock-labels{margin-top:10px}
+.t-mode p{margin-top:10px}
+.t-prize p{margin-top:8px}
+.t-prize .unit{font-size:.4em;letter-spacing:-.03em}
+</style>

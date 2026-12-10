@@ -1,0 +1,12 @@
+{
+  "order": 1,
+  "name": "Sample One",
+  "tag": "@sampleone",
+  "category": "Education",
+  "color": "#0B1B3A",
+  "textColor": "#ffffff",
+  "description": "One sentence that explains what the project does and for whom.",
+  "stack": ["HTML", "CSS", "JavaScript"],
+  "web": "https://example.com/",
+  "repo": "https://github.com/example/sample-one"
+}

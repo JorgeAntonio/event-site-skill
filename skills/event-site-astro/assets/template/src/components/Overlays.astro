@@ -1,0 +1,21 @@
+---
+/* Floating elements: cursor, index preview and video player */
+---
+
+<div class="cursor" aria-hidden="true"></div>
+<div id="peek" aria-hidden="true"><img alt="" /></div>
+<dialog id="player">
+  <video controls playsinline></video>
+  <form method="dialog"><button class="btn ghost">Close ✕</button></form>
+</dialog>
+
+<style is:global>
+dialog{margin:auto;border:0;border-radius:var(--r);background:#000;width:min(1180px,94vw);overflow:hidden}
+dialog::backdrop{background:rgba(8,12,18,.86);backdrop-filter:blur(8px)}
+dialog video{width:100%;aspect-ratio:16/9;display:block;max-height:80svh}
+dialog form{display:flex;justify-content:flex-end;padding:8px}
+
+/* the custom cursor only exists where there is a real mouse */
+.cursor{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:220;display:none}
+@media (hover:hover) and (pointer:fine){.cursor{display:block}}
+</style>

@@ -1,0 +1,188 @@
+---
+import '../styles/global.css';
+import { Image, getImage } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+import { getProjects } from '../data/projects';
+import { results } from '../data/event';
+import { challenge, features, flow, intro, prize, stack } from '../data/winner';
+import { winnerPhoto } from '../data/winner-photo';
+
+const projects = await getProjects();
+const project = projects.find((p) => p.id === results.winner?.project);
+if (!project) throw new Error('The winning project is missing: set results.winner in src/data/event.ts');
+
+/* the winner's cover becomes the share preview of this page */
+const shared = project.cover && (await getImage({ src: project.cover, width: 1200, format: 'jpg' }));
+const ogImage = shared
+  ? { src: shared.src, width: Number(shared.attributes.width), height: Number(shared.attributes.height), alt: `Cover of ${project.name}` }
+  : undefined;
+---
+
+<Layout title={`${project.name} · Winner of ${site.name}`} description={intro} image={ogImage}>
+  <main class="wp" style={`--c:${project.color};--a:${project.textColor}`}>
+    <header class="wp-top">
+      <a class="btn ghost" href="/#winners">← Back to the event</a>
+      <span class="mono">{site.organizer} · {site.dateLabel}</span>
+    </header>
+
+    <section class="wp-hero">
+      <canvas id="confetti" aria-hidden="true"></canvas>
+      <div class="wp-intro">
+        <span class="mono wp-badge">★ Winning project · {site.name}</span>
+        <h1>{project.name}</h1>
+        <p>{intro}</p>
+        <div class="wp-actions">
+          {project.web && <a class="btn accent-btn" href={project.web} target="_blank" rel="noopener">Visit site ↗</a>}
+          {project.repo && <a class="btn line" href={project.repo} target="_blank" rel="noopener">View code ↗</a>}
+          {project.video && <a class="btn line" href="#video">▶ Watch the video</a>}
+        </div>
+      </div>
+      {project.cover && <Image class="wp-cover" src={project.cover} width={1100} format="webp" loading="eager" alt={`Cover of ${project.name}`} />}
+    </section>
+
+    <section class="wp-story">
+      {
+        winnerPhoto && (
+          <figure class="wp-photo">
+            <Image src={winnerPhoto} width={1280} format="webp" alt={`${project.name} presenting at the event`} />
+            <figcaption class="mono">{project.name} presenting</figcaption>
+          </figure>
+        )
+      }
+      <div class="wp-facts">
+        <article class="wp-tile sun">
+          <span class="mono">Prize</span>
+          <strong>{prize}</strong>
+        </article>
+        <article class="wp-tile">
+          <span class="mono">Category</span>
+          <strong>{project.category}</strong>
+        </article>
+        <article class="wp-tile dark">
+          <span class="mono">Challenge</span>
+          <strong>{challenge}</strong>
+        </article>
+      </div>
+    </section>
+
+    {
+      project.video && (
+        <section class="wp-block" id="video">
+          <span class="mono">The video</span>
+          <h2>See it in action</h2>
+          <video class="wp-video" controls playsinline preload="none" poster={project.posterUrl} src={project.video} />
+        </section>
+      )
+    }
+
+    <section class="wp-block">
+      <span class="mono">What it does</span>
+      <h2>{features.length} things to try</h2>
+      <div class="wp-grid two">
+        {
+          features.map((f, i) => (
+            <article class="wp-tile feature">
+              <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="wp-block">
+      <span class="mono">Stack</span>
+      <h2>What it is built with</h2>
+      <div class="wp-grid three">
+        {
+          stack.map((group) => (
+            <article class="wp-tile">
+              <span class="mono">{group.area}</span>
+              <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      flow.length > 0 && (
+        <section class="wp-block">
+          <span class="mono">Under the hood</span>
+          <h2>How it answers</h2>
+          <ol class="wp-grid three wp-flow">
+            {
+              flow.map((f) => (
+                <li class="wp-tile dark">
+                  <strong>{f.step}</strong>
+                  <p>{f.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+      )
+    }
+
+    <footer class="wp-end">
+      <h2>See everything that was built.</h2>
+      <a class="btn" href="/#index">See the {projects.length} projects →</a>
+    </footer>
+  </main>
+</Layout>
+
+<script>
+  import '../scripts/winner-page';
+</script>
+
+<style is:global>
+.wp{padding:0 var(--pad) 60px;max-width:1500px;margin-inline:auto}
+.wp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}
+.wp-top .mono{color:var(--muted)}
+.wp-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;background:var(--c);color:#fff;border-radius:var(--r);padding:clamp(24px,4.5vw,64px);min-height:min(76svh,680px)}
+.wp-hero:not(:has(.wp-cover)){grid-template-columns:1fr}
+.wp-hero #confetti{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.wp-intro{display:flex;flex-direction:column;align-items:flex-start;gap:22px;position:relative;z-index:2}
+.wp-badge{background:var(--a);color:var(--c);padding:9px 14px;border-radius:99px;font-weight:600}
+.wp-hero h1{font-size:clamp(46px,6.6vw,112px);font-weight:600;letter-spacing:-.055em;line-height:.9;color:var(--a);overflow-wrap:anywhere}
+.wp-hero p{color:#C9CED6;line-height:1.6;max-width:480px}
+.wp-actions{display:flex;flex-wrap:wrap;gap:10px}
+.wp .accent-btn{background:var(--a);color:var(--c)}
+.wp .btn.line{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.wp-cover{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 40px 70px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.14)}
+.wp-story{display:grid;grid-template-columns:2fr 1fr;gap:var(--gap);margin-top:var(--gap)}
+.wp-story:not(:has(.wp-photo)){grid-template-columns:1fr}
+.wp-story:not(:has(.wp-photo)) .wp-facts{grid-template-columns:repeat(3,1fr)}
+.wp-photo{position:relative;border-radius:var(--r);overflow:hidden;background:var(--ink)}
+.wp-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.wp-photo figcaption{position:absolute;left:14px;bottom:14px;background:rgba(11,15,20,.82);color:#fff;padding:9px 13px;border-radius:99px}
+.wp-facts{display:grid;gap:var(--gap)}
+.wp-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px;justify-content:space-between;list-style:none}
+.wp-tile .mono{color:var(--muted)}
+.wp-tile strong{font-size:clamp(22px,2.4vw,34px);letter-spacing:-.04em;line-height:1.05;overflow-wrap:anywhere}
+.wp-tile p{color:var(--muted);line-height:1.55;font-size:15px}
+.wp-tile.sun{background:var(--pop);border-color:var(--pop)}
+.wp-tile.sun .mono{color:var(--ink)}
+.wp-tile.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.wp-tile.dark .mono,.wp-tile.dark p{color:#B9C0C9}
+.wp-block{padding-top:clamp(70px,9vw,130px)}
+.wp-block>.mono{color:var(--brand)}
+.wp-block>h2{font-size:clamp(34px,4.8vw,72px);margin:12px 0 28px}
+.wp-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r)}
+.wp-grid{display:grid;gap:var(--gap)}
+.wp-grid.two{grid-template-columns:repeat(2,1fr)}
+.wp-grid.three{grid-template-columns:repeat(3,1fr)}
+.wp-tile.feature{min-height:210px}
+.wp-tile h3{font-size:clamp(22px,2.4vw,32px)}
+.wp-tile ul{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:18px;font-weight:600;letter-spacing:-.02em}
+.wp-flow .wp-tile{justify-content:flex-start;min-height:180px}
+.wp-end{margin-top:clamp(70px,9vw,130px);border-top:2px solid var(--ink);padding-top:30px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+.wp-end h2{font-size:clamp(30px,4vw,60px)}
+@media (max-width:860px){
+  .wp-top .mono{display:none}
+  .wp-hero,.wp-story,.wp-grid.two,.wp-grid.three,.wp-story:not(:has(.wp-photo)) .wp-facts{grid-template-columns:1fr}
+  .wp-hero{min-height:0;gap:26px}
+}
+</style>

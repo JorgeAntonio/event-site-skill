@@ -1,0 +1,223 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../data/site';
+import { pad, type Project } from '../data/projects';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const { hero } = site;
+/* colors of the little flags above the cards in the S route (cycled) */
+const tagColors = ['#0B0F14', '#0276BD', '#C2410C', '#067A5B'];
+const vars = (p: Project) => `--c:${p.color};--t:${p.textColor}`;
+---
+
+<section id="show">
+  <!-- act 1: headline and the circular carousel -->
+  <div class="headA">
+    <span class="mono">{hero.eyebrow}</span>
+    <h1>
+      {
+        hero.headline.map((line, n) => (
+          <>
+            {n > 0 && <br />}
+            {line.split(' ').map((word) => (
+              <>
+                <span class="w"><i>{word}</i></span>{' '}
+              </>
+            ))}
+          </>
+        ))
+      }
+    </h1>
+  </div>
+  <div class="subA">
+    <button class="btn" data-go="b">See the projects ↓</button>
+    <span class="mono">⟷ Drag to spin</span>
+  </div>
+
+  <!-- act 2: the cards unroll into an S -->
+  <div class="headB">
+    <span class="mono">The projects</span>
+    <h2>
+      {
+        hero.intro.map((line, i) => (
+          <>
+            {i > 0 && <br />}
+            <span class="ln w"><i>{i === hero.introAccent ? <em>{line}</em> : line}</i></span>
+          </>
+        ))
+      }
+    </h2>
+    <p>{projects.length} projects from the community. Keep scrolling to see them one by one.</p>
+    <button class="btn" data-go="p0">Reveal projects</button>
+  </div>
+
+  <!-- act 3: the stage, one project at a time -->
+  <div class="stage">
+    <div class="titles">
+      {
+        projects.map((p, i) => (
+          <div class="title">
+            <div>
+              <span class="mono">Project {pad(i + 1)} / {projects.length} · {p.category}</span>
+              <h2>{p.name}</h2>
+            </div>
+            <p>
+              {p.description}
+              <span class="chips">{p.stack.map((s) => <span>{s}</span>)}</span>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="screen">
+      <div class="slides">
+        {
+          projects.map((p) => (
+            <div class="slide" style={`${vars(p)};background:${p.color}`} data-video={p.video} data-web={p.web} data-repo={p.repo}>
+              {p.video ? (
+                <video muted loop playsinline preload="none" poster={p.posterUrl} src={p.video} />
+              ) : p.coverUrl ? (
+                <img loading="lazy" src={p.coverUrl} alt={`Cover of ${p.name}`} />
+              ) : (
+                <div class="shotbox nocover">
+                  <b>{p.name}</b>
+                  <small>{p.web ? 'No cover image' : 'No published site'}</small>
+                </div>
+              )}
+            </div>
+          ))
+        }
+      </div>
+      <div class="dots">{projects.map(() => <i />)}</div>
+      <div class="tools">
+        <div class="group">
+          <button class="btn" id="watch">▶ Watch the full video</button>
+          <a class="btn" id="visit" target="_blank" rel="noopener">Visit site ↗</a>
+          <a class="btn" id="code" target="_blank" rel="noopener">Code ↗</a>
+          <a class="btn" id="skip" href="#index">Skip to the index ↓</a>
+        </div>
+        <div>
+          <button class="round" data-step="-1" aria-label="Previous project">‹</button>
+          <button class="round" data-step="1" aria-label="Next project">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- the cards themselves: positioned every frame by scripts/motion/hero-cards.ts -->
+  <div class="cards">
+    {
+      projects.map((p, i) => (
+        <div class="card">
+          <span class="tag" style={`--tg:${tagColors[i % tagColors.length]}`}>{p.tag}</span>
+          <div class="card-in" style={vars(p)}>
+            <div class="bar"><i /><i /><i /></div>
+            {p.cover ? (
+              <Image class="shotbox" src={p.cover} width={640} format="webp" loading="eager" alt={`Cover of ${p.name}`} />
+            ) : (
+              <div class="shotbox nocover">
+                <b>&lt;/&gt;</b>
+                <small>{p.web ? 'No cover image' : 'No published site'}</small>
+              </div>
+            )}
+            <div class="meta">
+              <strong>{p.name}</strong>
+              <span>{p.category}</span>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style is:global>
+/* ===== main scene: one full-height section that gets pinned while the timeline plays ===== */
+#show{position:relative;height:100svh;min-height:600px;overflow:hidden}
+.headA{position:absolute;inset:11svh var(--pad) auto;text-align:center}
+.headA h1{font-size:clamp(34px,min(5.6vw,8.4svh),92px)}
+.headA .mono{color:var(--brand);display:block;margin-bottom:12px}
+/* .w clips each word so it can rise out of its own mask */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .1em;margin-bottom:-.1em}
+.w>i{display:inline-block;font-style:normal}
+.subA{position:absolute;inset:auto var(--pad) 2.5svh;display:flex;justify-content:center;align-items:center;z-index:130}
+.subA .mono{position:absolute;right:0;color:var(--muted)}
+.headB{position:absolute;left:var(--pad);top:15svh;width:min(560px,48vw);visibility:hidden}
+.headB h2{font-size:clamp(36px,min(4.8vw,8.6svh),76px);margin:14px 0 20px}
+.headB h2 em{font-style:normal;color:var(--brand)}
+.headB p{color:var(--muted);font-size:15px;line-height:1.55;max-width:330px;margin-bottom:22px}
+
+.cards{position:absolute;inset:0;pointer-events:none}
+.cards img{-webkit-user-drag:none;user-select:none}
+.card{position:absolute;left:50%;top:50%;width:min(15.2vw,26svh);will-change:transform;container-type:inline-size}
+/* sizes inside a card use cqw so everything scales with the card, whatever its size */
+.card-in{border-radius:6cqw;overflow:hidden;background:var(--c);color:var(--t,#fff);box-shadow:0 22px 44px -18px rgba(11,15,20,.45),0 0 0 1px rgba(11,15,20,.08);pointer-events:auto;cursor:pointer;touch-action:pan-y;user-select:none}
+.bar{display:flex;align-items:center;gap:2cqw;height:8cqw;padding:0 4cqw;background:#fff}
+.bar i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:#D6D6CE}
+.shotbox{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.nocover{display:grid;place-content:center;gap:3cqw;text-align:center;padding:5cqw;background:radial-gradient(circle at 20% 0%,rgba(255,255,255,.22),transparent 60%),var(--c);color:var(--t)}
+.card .nocover b{font-size:13cqw;line-height:.95;letter-spacing:-.05em}
+.card .nocover small{font:600 4.4cqw "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.meta{padding:4cqw 5cqw 5cqw}
+.meta strong{display:block;font-size:8.6cqw;line-height:1;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta span{display:block;margin-top:2.4cqw;font:600 4.4cqw "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.75;white-space:nowrap}
+.tag{position:absolute;top:-38px;right:6px;background:var(--tg);color:#fff;padding:6px 11px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap;opacity:0}
+.tag::after{content:"";position:absolute;left:46%;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--tg)}
+
+/* project stage */
+.stage{position:absolute;inset:0;padding:82px var(--pad) 20px;display:flex;flex-direction:column;gap:18px;visibility:hidden}
+.titles{position:relative;height:clamp(108px,19svh,170px)}
+.title{position:absolute;inset:0;display:grid;grid-template-columns:1.5fr 1fr;align-items:end;gap:24px}
+.title h2{font-size:clamp(38px,min(6vw,10svh),96px)}
+.title .mono{display:block;margin-bottom:12px;color:var(--muted)}
+.title p{color:var(--muted);line-height:1.5;font-size:15px;max-width:420px;justify-self:end}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600}
+.screen{position:relative;flex:1;border-radius:var(--r);overflow:hidden;background:var(--ink)}
+.slide{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center}
+.slide>video,.slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.slide>.nocover{position:absolute;inset:0;gap:18px}
+.slide>.nocover b{font-size:clamp(48px,10vw,170px);line-height:.9;letter-spacing:-.065em}
+.tools .group{display:flex;gap:8px;flex-wrap:wrap}
+.tools>div:last-child{display:flex;flex:none}
+.tools [hidden]{display:none}
+.tools{position:absolute;inset:auto 18px 18px 18px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.tools .btn{background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.round{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.3);margin-left:8px}
+.dots{position:absolute;right:20px;top:18px;display:flex;gap:5px;z-index:5}
+.dots i{width:12px;height:5px;border-radius:9px;background:rgba(255,255,255,.4);box-shadow:0 0 6px rgba(0,0,0,.4);transition:.3s}
+.dots i.on{width:34px;background:#fff}
+@media (max-width:860px){
+  .headB{width:calc(100% - var(--pad) * 2);top:11svh}
+  .title{grid-template-columns:1fr;gap:6px;align-content:end}
+  .title h2{font-size:clamp(40px,12vw,64px)}
+  .title p{justify-self:start;font-size:15px}
+  .titles{height:230px}
+  /* the content is centered in the space left under the bar (66px) */
+  .stage{justify-content:center;padding-top:66px;padding-bottom:0}
+  .card{width:30vw}
+  .tag{font-size:10px;padding:4px 7px;top:-30px}
+  .subA{bottom:5svh}
+  .subA .mono{display:none}
+  .tools{inset:auto 10px 10px}
+  .tools .btn{padding:10px 13px;font-size:12px}
+  .tools #skip{display:none}
+  .round{width:38px;height:38px;margin-left:4px}
+  .screen{flex:none;aspect-ratio:4/3.8}
+}
+/* short phones */
+@media (max-width:860px) and (max-height:740px){
+  /* more compact text so the cards have room under it */
+  .headB{top:76px}
+  .headB h2{font-size:32px;margin:8px 0 10px}
+  .headB p{font-size:13px;margin-bottom:12px}
+  .titles{height:150px}
+  .title h2{font-size:38px}
+  .title p{font-size:13px}
+  .title .chips{display:none}
+  .screen{aspect-ratio:4/3.3}
+}
+</style>

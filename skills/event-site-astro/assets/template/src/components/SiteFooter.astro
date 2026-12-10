@@ -1,0 +1,19 @@
+---
+import { site } from '../data/site';
+---
+
+<footer>
+  <span class="mono kicker">{site.footer.kicker}</span>
+  <div class="giant">{site.footer.giant}</div>
+  <div class="note">
+    <span>{site.organizer}</span>
+    <span>{site.name} · {site.dateLabel}</span>
+  </div>
+</footer>
+
+<style is:global>
+footer{margin-top:clamp(90px,12vw,170px);background:var(--ink);color:#fff;padding:60px var(--pad) 24px;border-radius:var(--r) var(--r) 0 0;overflow:hidden}
+.giant{font-size:15.5vw;font-weight:800;letter-spacing:-.075em;line-height:.85;white-space:nowrap;margin:34px 0}
+.note{color:#8E97A3;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer .kicker{color:var(--brand2)}
+</style>
