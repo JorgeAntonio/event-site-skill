@@ -29,28 +29,28 @@ One JSON file per project in `src/content/projects/`; the file name is the id an
 
 ## Covers
 
-```powershell
-python -P <skill>/scripts/capture-covers.py projects.json src/assets/projects/covers
+```bash
+python <skill>/scripts/capture-covers.py projects.json src/assets/projects/covers
 ```
 
-`projects.json` maps `id → URL`. Open every image: cookie banners, loaders and empty hero sections are common; retry with `--wait 8000` or take that one by hand. Do not capture pages that need a login.
+(`python3` on macOS and most Linux systems.) `projects.json` maps `id → URL`. Open every image: cookie banners, loaders and empty hero sections are common; retry with `--wait 8000` or take that one by hand. Do not capture pages that need a login.
 
 ## Videos
 
-```powershell
-python -P <skill>/scripts/prepare-media.py video raw.mp4 public/videos/my-project.mp4 --height 1080 --crf 28
+```bash
+python <skill>/scripts/prepare-media.py video raw.mp4 public/videos/my-project.mp4 --height 1080 --crf 28
 ```
 
-```powershell
-python -P <skill>/scripts/prepare-media.py poster public/videos/my-project.mp4 src/assets/projects/posters/my-project.jpg --at 1
+```bash
+python <skill>/scripts/prepare-media.py poster public/videos/my-project.mp4 src/assets/projects/posters/my-project.jpg --at 1
 ```
 
 H.264, no audio by default (the stage plays muted; the dialog player has its own controls, add `--keep-audio` when the sound matters), fast-start. Aim for a few MB per video: the site can have a dozen of them. A video is only downloaded when it becomes the active slide or when the dialog is opened.
 
 ## Photos of the event
 
-```powershell
-python -P <skill>/scripts/prepare-media.py photos originals/ src/assets/gallery --max 2400
+```bash
+python <skill>/scripts/prepare-media.py photos originals/ src/assets/gallery --max 2400
 ```
 
 Re-encodes to JPEG, limits the size and drops metadata (including GPS). Then list each file in `src/data/gallery.ts` with a **title and a descriptive alt text** (who or what is in the photo, not "image1"). `home: true` puts it in the pinned gallery of the home page; the others only appear on `/gallery`. Order the list chronologically.

@@ -1,6 +1,11 @@
 ---
 name: event-site-astro
-description: Builds an animated, scroll-driven website for an event, hackathon, demo day, bootcamp showcase or portfolio of projects, using Astro and GSAP ScrollTrigger from a tested starter template. The site has a pinned hero where project cards spin in a 3D carousel and unroll along an S-shaped route into a project stage, a project index with a floating preview, an event bento with count-up numbers, a winner reveal with confetti, a pinned horizontal photo gallery, a participants wall with filter and search, a lightbox, a video player, and SEO. Use whenever someone wants a website "like the hackathon one", an event or project-showcase site with scroll animations, a pinned or scrollytelling landing page, or a page that presents many student or team projects, even if they never mention Astro or GSAP.
+description: Builds an animated, scroll-driven website for an event, hackathon, demo day, bootcamp showcase or portfolio of projects, from a tested Astro + GSAP ScrollTrigger starter template with a lockfile. The site has a pinned hero where project cards spin as a 3D carousel and unroll along an S-shaped route into a one-project-at-a-time stage, a project index with a floating preview, an event bento with count-up numbers, a winner reveal with confetti, a pinned horizontal photo gallery with a lightbox page, a participants wall with filter and search, a video player, SEO and a sitemap, and it respects prefers-reduced-motion. Use when someone wants a website "like the hackathon one", an event or project-showcase site with scroll animations, a pinned or scrollytelling landing page, or a page that presents many student or team projects, even if they never mention Astro or GSAP. Not for generic marketing landing pages, web apps with accounts or databases, or e-commerce.
+license: MIT
+compatibility: Needs Node.js 22.23.4+ (Astro 7) and npm; the helper scripts need Python 3.9+ with Playwright and imageio-ffmpeg, and Chrome, Edge or Playwright's Chromium. GSAP is used under its free "no charge" license. Verified on Windows 11 and in CI on Ubuntu and macOS (see the repository README).
+metadata:
+  author: JorgeAntonio
+  version: "1.0.0"
 ---
 
 # Animated event site (Astro + GSAP)
@@ -18,7 +23,9 @@ What the visitor gets, in scroll order:
 | **Gallery** (pinned) | Vertical scroll moves a horizontal track of photos; a separate `/gallery` page has a grid and a lightbox |
 | **Participants** | A typographic wall of names that light up with scroll, a filter by last-name initial and a search box |
 | **Footer** | A giant word that rises as it comes into view |
-| **Chrome** | Scroll progress bar, custom cursor on mouse devices, mobile menu, video dialog |
+| **Chrome** | Scroll progress bar, custom cursor on mouse devices, mobile menu, video dialog, skip link |
+
+In these instructions `<skill>` is this skill's folder and `<site>` is the new project folder.
 
 ## Before you start
 
@@ -36,15 +43,11 @@ If the people are minors or students, read the privacy rules in [references/qual
 
 ### 1. Start from the template
 
-```powershell
-Copy-Item -Recurse "<skill>/assets/template" "<project folder>"
+```bash
+python <skill>/scripts/scaffold.py <site>
 ```
 
-```powershell
-npm install --prefix "<project folder>"
-```
-
-Use the package manager the user prefers; the template has no lockfile. Node 22.12 or newer is required. Run the template as it is once (`npm run dev`) so you know what "working" looks like before changing it.
+(`python3` on macOS and most Linux systems; install the helper packages once with `pip install -r <skill>/scripts/requirements.txt`.) The script needs Node 22.23.4 or newer, copies the template into a **new** folder and runs `npm ci`, which installs exactly what the lockfile says. Then run `npm run dev` once, as it is, so you know what "working" looks like before changing anything.
 
 ### 2. Put the content in the data files
 
@@ -60,13 +63,13 @@ Almost everything lives in data, not in components. Change these, in this order:
 | `src/data/gallery.ts` | Photo list (files in `src/assets/gallery/`), optional gallery video |
 | `src/styles/global.css` | Palette tokens (`--brand`, `--brand2`, `--pop`, `--ink`, `--paper`) and spacing |
 
-Interface strings ("Reveal the winner", "Participants", aria-labels) are plain text in the components. If the site is not in English, translate them all: search for quoted English text in `src/components`, `src/pages` and `src/scripts`, and set `lang` and `locale` in `site.ts`. Changing the language of a site without changing `lang` hurts accessibility and SEO.
+Interface strings ("Reveal the winner", "Participants", aria-labels, "Skip to content") are plain text in the components. If the site is not in English, translate them all: search for quoted English text in `src/components`, `src/layouts`, `src/pages` and `src/scripts`, and set `lang` and `locale` in `site.ts`. Changing the language of a site without changing `lang` hurts accessibility and SEO.
 
 ### 3. Add the media
 
 Photos, covers and videos are the part people notice first, so do them properly. Details and commands: [references/content-and-media.md](references/content-and-media.md).
 
-- Project covers: `python -P <skill>/scripts/capture-covers.py projects.json src/assets/projects/covers`, then **look at every image**.
+- Project covers: `python <skill>/scripts/capture-covers.py projects.json <site>/src/assets/projects/covers`, then **look at every image**.
 - Videos: compress with `scripts/prepare-media.py video`, put them in `public/videos/`, reference them as `/videos/name.mp4`, and add a poster.
 - Event photos: clean with `scripts/prepare-media.py photos` (removes location metadata), put them in `src/assets/gallery/` and list them in `gallery.ts`.
 
@@ -81,15 +84,15 @@ The template is a good default, not a finished design. Make it the event's own:
 
 ### 5. Verify like a visitor
 
-```powershell
+From `<site>`:
+
+```bash
 npx astro check
-```
-
-```powershell
 npm run build
+python <skill>/scripts/smoke-test.py <site> --shots <work>/shots
 ```
 
-Then open the built site (`npm run preview`) in a real browser at about 1440x900 and 390x844, and go through the checklist in [references/quality-checklist.md](references/quality-checklist.md): scroll the whole hero, press every button, reveal the winner, open the lightbox and the video, test the filter and search, and confirm there is no horizontal scroll and no console error. Playwright (`channel="msedge"`) works for this and for screenshots; look at the screenshots instead of assuming. Test with `prefers-reduced-motion` too.
+The smoke test serves `dist/` locally and drives it in a real browser on a desktop and a phone-sized viewport, and again with `prefers-reduced-motion`: no console errors, no horizontal scroll, the hero stage, the next button, the criteria, the participants filter and search, the winner reveal, `/winner`, `/gallery`, `robots.txt` and `sitemap.xml`. It exits with an error if a check fails. It does not replace your eyes: **look at the screenshots** and go through [references/quality-checklist.md](references/quality-checklist.md) (lightbox, video dialog, keyboard, text over images, short phones).
 
 ### 6. Publish
 
@@ -100,9 +103,10 @@ The site is static (`dist/`). On Vercel the domain is detected automatically; el
 Tell the user, briefly:
 
 - What you built and where it is (folder, preview command, live URL if you deployed).
-- **What you verified and how** (build, type check, browsers and sizes, flows you clicked) and what you did **not** verify.
+- **What you verified and how** (type check, build, smoke test, browsers and sizes, flows you clicked) and what you did **not** verify.
 - Anything placeholder that still needs real content (winner, photos, share image, covers).
 - The privacy points that apply: permission for people who appear in photos (especially minors), no personal data on the wall of names, location metadata removed.
+- Licensing: the skill is MIT; GSAP is used under its free "no charge" license (https://gsap.com/standard-license); fonts come from Google Fonts.
 - Do not deploy, push or publish unless asked.
 
 Keep the template's data files as the single place to edit content, so the owner can maintain the site without touching components.
