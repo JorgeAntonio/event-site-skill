@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # keep the skills CLI from sending install telemetry out of CI runs
+  DISABLE_TELEMETRY: "1"
+  DO_NOT_TRACK: "1"
+
+jobs:
+  validate:
+    name: Validate skill and template
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install validation tools
+        run: pip install pyyaml skills-ref pip-audit
+      - name: Validate SKILL.md, references, scripts and secrets
+        run: python tests/validate_skill.py
+      - name: Validate against the reference library of the Agent Skills spec
+        run: agentskills validate skills/event-site-astro
+      - name: Audit Python dependencies
+        run: pip-audit -r skills/event-site-astro/scripts/requirements.txt
+      - name: Audit the template dependencies (fail on high or critical)
+        working-directory: skills/event-site-astro/assets/template
+        run: npm audit --audit-level=high
+      - name: The skills CLI discovers the skill
+        run: |
+          out="$(npx --yes skills@1.10.1 add . --list)"
+          echo "$out"
+          echo "$out" | grep -q "event-site-astro"
+
+  site:
+    name: Scaffold, build and browser test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: "24" }
+          - { os: ubuntu-latest, node: "22" }
+          - { os: windows-latest, node: "24" }
+          - { os: macos-latest, node: "24" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install Python packages and Playwright Chromium
+        run: |
+          pip install -r skills/event-site-astro/scripts/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Create a site from the template (npm ci from the lockfile)
+        run: python skills/event-site-astro/scripts/scaffold.py "${{ runner.temp }}/site"
+      - name: Type check
+        working-directory: ${{ runner.temp }}/site
+        run: npx astro check
+      - name: Build
+        working-directory: ${{ runner.temp }}/site
+        run: npm run build
+      - name: Browser test on desktop, mobile and reduced motion
+        run: python skills/event-site-astro/scripts/smoke-test.py "${{ runner.temp }}/site" --browser chromium
